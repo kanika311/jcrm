@@ -21,7 +21,6 @@ import {
   FiMenu,
   FiX,
   FiSearch,
-  FiCheck,
   FiGlobe,
   FiAward,
   FiBriefcase,
@@ -325,12 +324,6 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
               <FiExternalLink className="w-3.5 h-3.5 text-[#0055FF]" />
               <span>Live Site</span>
             </Link>
-
-            {/* Yogsathi-style "Welcome, Admin!" Green Badge */}
-            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#10B981] text-white shadow-xs">
-              <FiCheck className="w-4 h-4 stroke-[3]" />
-              <span>Welcome, {adminName}!</span>
-            </div>
 
             {/* Admin Avatar */}
             <Link
