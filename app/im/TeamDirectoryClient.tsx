@@ -7,6 +7,7 @@ import { TeamMember, toCandidateSlug } from "@/lib/teamData";
 import { SponsoredAd, DEFAULT_SPONSORED_AD } from "@/lib/sponsoredAd";
 import SponsoredAdModal from "@/components/SponsoredAdModal";
 import NameAvatar from "@/components/NameAvatar";
+import SmartNavLink, { LinkPendingContent } from "@/components/SmartNavLink";
 import {
   FiSearch,
   FiSliders,
@@ -706,13 +707,26 @@ export default function TeamDirectoryClient({
                       </button>
 
                       {/* View Profile */}
-                      <Link
+                      <SmartNavLink
                         href={`/ourteam/${toCandidateSlug(member.name)}`}
-                        className="w-full py-2 rounded-xl text-xs font-bold text-[#0055FF] bg-white hover:bg-blue-50 border border-[#0055FF] transition-all flex items-center justify-center gap-1.5"
+                        hoverPrefetch
+                        className="w-full py-2 rounded-xl text-xs font-bold text-[#0055FF] bg-white hover:bg-blue-50 active:scale-[0.98] border border-[#0055FF] transition-all flex items-center justify-center gap-1.5"
                       >
-                        <span>View Profile</span>
-                        <FiExternalLink className="w-3 h-3" />
-                      </Link>
+                        <LinkPendingContent
+                          idle={
+                            <>
+                              <span>View Profile</span>
+                              <FiExternalLink className="w-3 h-3" />
+                            </>
+                          }
+                          pendingContent={
+                            <>
+                              <span className="w-3 h-3 rounded-full border-2 border-[#0055FF] border-t-transparent animate-spin" />
+                              <span>Opening Profile...</span>
+                            </>
+                          }
+                        />
+                      </SmartNavLink>
                     </div>
                   </div>
                 ))}

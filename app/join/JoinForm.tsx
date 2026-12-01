@@ -54,15 +54,15 @@ export default function JoinForm() {
     phoneNumber: "",
     emailAddress: "",
     dateOfBirth: "",
-    country: "India",
-    state: "Karnataka",
-    city: "Udupi",
+    country: "",
+    state: "",
+    city: "",
     pinCode: "",
-    department: "AI/ML Engineering",
+    department: "",
     skills: "",
     college: "",
     courseMajor: "",
-    experienceLevel: "Student (Intern)",
+    experienceLevel: "",
     aboutYourself: "",
     agreeTerms: false
   });
@@ -504,10 +504,7 @@ Candidate is requesting fast-track review for interview scheduling.`;
                   if (newCountry === "Other") {
                     setFormData({ ...formData, country: "Other", state: "Other", city: "Other" });
                   } else {
-                    const states = locationData[newCountry] ? Object.keys(locationData[newCountry]) : [];
-                    const firstState = states[0] || "";
-                    const firstCity = (locationData[newCountry] && locationData[newCountry][firstState]) ? locationData[newCountry][firstState][0] || "" : "";
-                    setFormData({ ...formData, country: newCountry, state: firstState, city: firstCity });
+                    setFormData({ ...formData, country: newCountry, state: "", city: "" });
                   }
                 }}
               >
@@ -549,9 +546,7 @@ Candidate is requesting fast-track review for interview scheduling.`;
                   if (newState === "Other") {
                     setFormData({ ...formData, state: "Other", city: "Other" });
                   } else {
-                    const cities = (locationData[formData.country] && locationData[formData.country][newState]) ? locationData[formData.country][newState] : [];
-                    const firstCity = cities[0] || "";
-                    setFormData({ ...formData, state: newState, city: firstCity });
+                    setFormData({ ...formData, state: newState, city: "" });
                   }
                 }}
               >
@@ -638,21 +633,30 @@ Candidate is requesting fast-track review for interview scheduling.`;
             <label className="block text-[11px] sm:text-xs font-extrabold text-slate-700 uppercase tracking-wide sm:tracking-wider mb-1.5">
               Department / Target Role *
             </label>
-            <select
-              className="w-full px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-white border border-blue-100 text-slate-900 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0055FF] shadow-xs cursor-pointer"
-              value={formData.department}
-              onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-            >
-              {DEPARTMENT_GROUPS.map((group) => (
-                <optgroup key={group.label} label={group.label}>
-                  {group.options.map((role) => (
-                    <option key={role} value={role}>
-                      {role}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                required
+                className="w-full px-3.5 sm:px-4 py-3 sm:py-3.5 pr-10 rounded-xl sm:rounded-2xl bg-white border border-blue-100 text-slate-900 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0055FF] shadow-xs cursor-pointer appearance-none"
+                value={formData.department}
+                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+              >
+                <option value="">-- Select Department / Role --</option>
+                {DEPARTMENT_GROUPS.map((group) => (
+                  <optgroup key={group.label} label={group.label}>
+                    {group.options.map((role) => (
+                      <option key={role} value={role}>
+                        {role}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
           </div>
 
           <div>
@@ -705,15 +709,24 @@ Candidate is requesting fast-track review for interview scheduling.`;
           <label className="block text-[11px] sm:text-xs font-extrabold text-slate-700 uppercase tracking-wide sm:tracking-wider mb-1.5">
             Experience Level *
           </label>
-          <select
-            className="w-full px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-white border border-blue-100 text-slate-900 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0055FF] shadow-xs cursor-pointer"
-            value={formData.experienceLevel}
-            onChange={(e) => setFormData({ ...formData, experienceLevel: e.target.value })}
-          >
-            <option value="Student (Intern)">Student (Intern)</option>
-            <option value="Fresher (0-1 Yrs)">Fresher (0-1 Yrs)</option>
-            <option value="Experienced (1-3 Yrs)">Experienced (1-3 Yrs)</option>
-          </select>
+          <div className="relative">
+            <select
+              required
+              className="w-full px-3.5 sm:px-4 py-3 sm:py-3.5 pr-10 rounded-xl sm:rounded-2xl bg-white border border-blue-100 text-slate-900 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0055FF] shadow-xs cursor-pointer appearance-none"
+              value={formData.experienceLevel}
+              onChange={(e) => setFormData({ ...formData, experienceLevel: e.target.value })}
+            >
+              <option value="">-- Select Experience Level --</option>
+              <option value="Student (Intern)">Student (Intern)</option>
+              <option value="Fresher (0-1 Yrs)">Fresher (0-1 Yrs)</option>
+              <option value="Experienced (1-3 Yrs)">Experienced (1-3 Yrs)</option>
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
         </div>
 
         {/* Row 8: Profile Photo Upload with Live Thumbnail Preview (MANDATORY) */}

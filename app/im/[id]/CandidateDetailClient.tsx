@@ -7,6 +7,7 @@ import { TeamMember, maskPhone, toCandidateSlug } from "@/lib/teamData";
 import { SponsoredAd } from "@/lib/sponsoredAd";
 import HireModal from "../HireModal";
 import NameAvatar from "@/components/NameAvatar";
+import SmartNavLink, { LinkPendingContent } from "@/components/SmartNavLink";
 import { FaWhatsapp } from "react-icons/fa";
 import {
   FiShare2,
@@ -149,24 +150,44 @@ export default function CandidateDetailClient({
         {/* =================================================================== */}
         <div className="sticky top-16 sm:top-20 z-30 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
           {/* Left: Back to Team Directory */}
-          <Link
+          <SmartNavLink
             href="/ourteam"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition shadow-2xs"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 text-xs sm:text-sm font-bold transition shadow-2xs"
           >
-            <FiArrowLeft className="w-4 h-4 text-[#0055FF]" />
-            <span>Back to Team Directory</span>
-          </Link>
+            <LinkPendingContent
+              idle={
+                <>
+                  <FiArrowLeft className="w-4 h-4 text-[#0055FF]" />
+                  <span>Back to Team Directory</span>
+                </>
+              }
+              pendingContent={
+                <>
+                  <span className="w-3.5 h-3.5 rounded-full border-2 border-[#0055FF] border-t-transparent animate-spin" />
+                  <span>Loading Team...</span>
+                </>
+              }
+            />
+          </SmartNavLink>
 
           {/* Right: Prev / Next Navigation & Share Button */}
           <div className="flex items-center gap-2">
             {prevMemberId ? (
               <button
-                onClick={() => startTransition(() => router.push(`/ourteam/${prevMemberId}`))}
+                onClick={() => {
+                  window.dispatchEvent(new Event("jcrm-nav-start"));
+                  startTransition(() => router.push(`/ourteam/${prevMemberId}`));
+                }}
+                onMouseEnter={() => router.prefetch(`/ourteam/${prevMemberId}`)}
                 disabled={isPending}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer disabled:opacity-50"
                 title="Previous Candidate"
               >
-                <FiChevronLeft className="w-4 h-4" />
+                {isPending ? (
+                  <span className="w-3.5 h-3.5 rounded-full border-2 border-[#0055FF] border-t-transparent animate-spin" />
+                ) : (
+                  <FiChevronLeft className="w-4 h-4" />
+                )}
                 <span className="hidden sm:inline">Prev</span>
               </button>
             ) : (
@@ -181,13 +202,21 @@ export default function CandidateDetailClient({
 
             {nextMemberId ? (
               <button
-                onClick={() => startTransition(() => router.push(`/ourteam/${nextMemberId}`))}
+                onClick={() => {
+                  window.dispatchEvent(new Event("jcrm-nav-start"));
+                  startTransition(() => router.push(`/ourteam/${nextMemberId}`));
+                }}
+                onMouseEnter={() => router.prefetch(`/ourteam/${nextMemberId}`)}
                 disabled={isPending}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer disabled:opacity-50"
                 title="Next Candidate"
               >
                 <span className="hidden sm:inline">Next</span>
-                <FiChevronRight className="w-4 h-4" />
+                {isPending ? (
+                  <span className="w-3.5 h-3.5 rounded-full border-2 border-[#0055FF] border-t-transparent animate-spin" />
+                ) : (
+                  <FiChevronRight className="w-4 h-4" />
+                )}
               </button>
             ) : (
               <button
@@ -632,13 +661,26 @@ export default function CandidateDetailClient({
                   </div>
                 </div>
 
-                <Link
+                <SmartNavLink
                   href={`/ourteam/${toCandidateSlug(currentRelated.name)}`}
-                  className="w-full py-2 rounded-xl border border-blue-200 bg-blue-50/60 hover:bg-blue-100/80 text-[#0055FF] text-xs font-bold transition flex items-center justify-center gap-1.5"
+                  hoverPrefetch
+                  className="w-full py-2 rounded-xl border border-blue-200 bg-blue-50/60 hover:bg-blue-100/80 active:scale-[0.98] text-[#0055FF] text-xs font-bold transition flex items-center justify-center gap-1.5"
                 >
-                  <span>View Profile</span>
-                  <span>→</span>
-                </Link>
+                  <LinkPendingContent
+                    idle={
+                      <>
+                        <span>View Profile</span>
+                        <span>→</span>
+                      </>
+                    }
+                    pendingContent={
+                      <>
+                        <span className="w-3 h-3 rounded-full border-2 border-[#0055FF] border-t-transparent animate-spin" />
+                        <span>Opening Profile...</span>
+                      </>
+                    }
+                  />
+                </SmartNavLink>
               </div>
             )}
 

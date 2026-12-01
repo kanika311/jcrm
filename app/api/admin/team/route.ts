@@ -3,8 +3,21 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/authOptions";
 import { prisma } from "@/lib/prisma";
 import { TEAM_MEMBERS } from "@/lib/teamData";
-import { revalidatePath } from "next/cache";
+import { TEAM_CACHE_TAG } from "@/lib/teamDb";
+import { revalidatePath, revalidateTag } from "next/cache";
 import sharp from "sharp";
+
+function revalidateTeamCaches() {
+  try {
+    revalidateTag(TEAM_CACHE_TAG, "max");
+    revalidatePath("/ourteam");
+    revalidatePath("/ourteam/[id]", "page");
+    revalidatePath("/im");
+    revalidatePath("/im/[id]", "page");
+    revalidatePath("/admin/team");
+    revalidatePath("/");
+  } catch {}
+}
 
 async function compressImageIfBase64(imageStr?: string | null): Promise<string | null> {
   if (!imageStr || typeof imageStr !== "string") return imageStr || null;
@@ -156,6 +169,8 @@ export async function POST(req: Request) {
       },
     });
 
+    revalidateTeamCaches();
+
     return NextResponse.json({ success: true, member }, { status: 201 });
   } catch (error: any) {
     console.error("[ADMIN_TEAM_POST]", error);
@@ -210,12 +225,7 @@ export async function PUT(req: Request) {
         data,
       });
 
-      try {
-        revalidatePath("/ourteam");
-        revalidatePath("/im");
-        revalidatePath("/admin/team");
-        revalidatePath("/");
-      } catch {}
+      revalidateTeamCaches();
 
       return NextResponse.json({ success: true, count: ids.length }, { status: 200 });
     }
@@ -225,12 +235,7 @@ export async function PUT(req: Request) {
       data,
     });
 
-    try {
-      revalidatePath("/ourteam");
-      revalidatePath("/im");
-      revalidatePath("/admin/team");
-      revalidatePath("/");
-    } catch {}
+    revalidateTeamCaches();
 
     return NextResponse.json({ success: true, member: updatedMember }, { status: 200 });
   } catch (error: any) {
@@ -261,12 +266,7 @@ export async function DELETE(req: Request) {
       await prisma.teamMember.deleteMany({
         where: { id: { in: ids } },
       });
-      try {
-        revalidatePath("/ourteam");
-        revalidatePath("/im");
-        revalidatePath("/admin/team");
-        revalidatePath("/");
-      } catch {}
+      revalidateTeamCaches();
       return NextResponse.json({ success: true, count: ids.length }, { status: 200 });
     }
 
@@ -278,12 +278,7 @@ export async function DELETE(req: Request) {
       where: { id },
     });
 
-    try {
-      revalidatePath("/ourteam");
-      revalidatePath("/im");
-      revalidatePath("/admin/team");
-      revalidatePath("/");
-    } catch {}
+    revalidateTeamCaches();
 
     return NextResponse.json({ success: true, message: "Member deleted successfully" }, { status: 200 });
   } catch (error: any) {

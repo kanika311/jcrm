@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/authOptions";
 import { prisma } from "@/lib/prisma";
+import { TEAM_CACHE_TAG } from "@/lib/teamDb";
+import { revalidatePath, revalidateTag } from "next/cache";
 import sharp from "sharp";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +85,17 @@ export async function GET() {
           data: { content: { ...(placedContent.content as any), candidates } },
         });
       }
+    }
+
+    if (convertedMembers > 0 || convertedCandidates > 0) {
+      try {
+        revalidateTag(TEAM_CACHE_TAG, "max");
+        revalidatePath("/ourteam");
+        revalidatePath("/ourteam/[id]", "page");
+        revalidatePath("/im");
+        revalidatePath("/im/[id]", "page");
+        revalidatePath("/");
+      } catch {}
     }
 
     return NextResponse.json({

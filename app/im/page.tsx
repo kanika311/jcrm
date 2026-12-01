@@ -1,37 +1,21 @@
-import { TEAM_MEMBERS, toPublicTeamMember } from "@/lib/teamData";
 import TeamDirectoryClient from "./TeamDirectoryClient";
-import { prisma } from "@/lib/prisma";
-import { DEFAULT_SPONSORED_AD, SponsoredAd } from "@/lib/sponsoredAd";
+import {
+  getCachedPublicTeamMembers,
+  getCachedTeamSponsoredAd,
+} from "@/lib/teamDb";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function TeamDirectoryPage() {
-  let displayMembers = TEAM_MEMBERS;
-  let sponsoredAd: SponsoredAd = DEFAULT_SPONSORED_AD;
+  const [displayMembers, sponsoredAd] = await Promise.all([
+    getCachedPublicTeamMembers(),
+    getCachedTeamSponsoredAd(),
+  ]);
 
-  try {
-    const [records, adRecord] = await Promise.all([
-      prisma.teamMember.findMany({
-        where: {
-          status: { in: ["STUDENT", "APPROVED", "PLACED", "ALUMNI"] },
-        },
-        orderBy: { createdAt: "desc" },
-      }),
-      prisma.siteContent.findUnique({
-        where: { pageId: "ourteam-sponsored-ad" },
-      }),
-    ]);
-
-    if (adRecord && adRecord.content) {
-      sponsoredAd = adRecord.content as any;
-    }
-
-    if (records.length > 0) {
-      displayMembers = records.map(toPublicTeamMember);
-    }
-  } catch (err) {
-    console.error("Error fetching team members or sponsored ad:", err);
-  }
-
-  return <TeamDirectoryClient members={displayMembers} initialSponsoredAd={sponsoredAd} />;
+  return (
+    <TeamDirectoryClient
+      members={displayMembers}
+      initialSponsoredAd={sponsoredAd}
+    />
+  );
 }

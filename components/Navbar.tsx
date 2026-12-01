@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { FiGrid, FiLogOut, FiChevronDown, FiBookOpen, FiSettings } from "react-icons/fi";
+import { LinkPendingSpinner } from "@/components/SmartNavLink";
 
 export default function Navbar({
   siteName,
@@ -343,13 +344,14 @@ export default function Navbar({
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`relative px-2 xl:px-2.5 2xl:px-3 py-1.5 text-xs xl:text-[13px] 2xl:text-sm font-bold rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`relative px-2 xl:px-2.5 2xl:px-3 py-1.5 text-xs xl:text-[13px] 2xl:text-sm font-bold rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
                     isActive
                       ? "text-[#0055FF] bg-blue-50/80 dark:bg-blue-900/30"
                       : "text-slate-700 dark:text-slate-200 hover:text-[#0055FF] hover:bg-slate-50 dark:hover:bg-gray-800"
                   }`}
                 >
-                  {link.name}
+                  <span>{link.name}</span>
+                  <LinkPendingSpinner className="w-3 h-3 text-[#0055FF]" />
 
                   {/* Active Indicator Bar */}
                   {isActive && (
@@ -674,7 +676,10 @@ export default function Navbar({
                       : "text-slate-700 dark:text-slate-300 hover:text-[#0055FF] hover:bg-slate-50"
                   }`}
                 >
-                  <span>{link.name}</span>
+                  <span className="flex items-center gap-2">
+                    <span>{link.name}</span>
+                    <LinkPendingSpinner className="w-3.5 h-3.5 text-[#0055FF]" />
+                  </span>
                   {isActive && (
                     <span className="w-2.5 h-2.5 rounded-full bg-[#0055FF]"></span>
                   )}

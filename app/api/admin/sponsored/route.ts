@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/authOptions";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { DEFAULT_SPONSORED_ADS, DEFAULT_SPONSORED_AD, SponsoredAd } from "@/lib/sponsoredAd";
+import { SPONSORED_CACHE_TAG } from "@/lib/teamDb";
 
 // Helper to get all sponsored ads from site_content
 async function getSponsoredAdsFromDb(): Promise<SponsoredAd[]> {
@@ -68,9 +69,12 @@ async function saveSponsoredAdsToDb(ads: SponsoredAd[]) {
     });
   }
 
+  revalidateTag(SPONSORED_CACHE_TAG, "max");
   revalidatePath("/courses");
   revalidatePath("/ourteam");
+  revalidatePath("/ourteam/[id]", "page");
   revalidatePath("/im");
+  revalidatePath("/im/[id]", "page");
   revalidatePath("/admin/sponsored");
   revalidatePath("/admin/team");
 }
